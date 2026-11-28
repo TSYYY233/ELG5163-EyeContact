@@ -1,6 +1,7 @@
 # Team meeting — ELG 5163
 
 Start here:
+- [V1 / V2 / eyelid V3 comparison](V3_EYELID_QUICKSTART.md): three correction files together, comparison commands, webcam key 5, and measured limitations.
 - [Latest presentation](ELG5163_Presentation.pptx) (download to open in PowerPoint).
 - [Detailed research support](RESEARCH_SUPPORT.md): measured results, methodology, limitations and citations.
 - [Presentation guide](PRESENTATION_GUIDE.md) and [quick start](V3_QUICKSTART.md).

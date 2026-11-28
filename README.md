@@ -1,5 +1,9 @@
 # ELG 5163 - Eye-contact enhancement (classical vision)
 
+## Eyelid-constrained V3 correction prototype
+The correction methods now sit together: [V1](vision.py), [V2](vision_v2.py), and [V3](vision_v3.py).
+See [V3 eyelid quick start](V3_EYELID_QUICKSTART.md) for side-by-side comparisons, recorded test results and limitations. In the webcam demo, key **5** selects this V3; keys 2/3 still select V1/V2. The existing V3 localizer/benchmark package below is separate from the new V3 warp.
+
 ## V3 final working package
 Start with V3_QUICKSTART.md and RESEARCH_SUPPORT.md. The latter is a detailed, measured research dossier with references, result tables and figures for writing the final report. The main deck is ELG5163_Presentation.pptx (17 slides). Run run_v3.bat to repeat the extended tests, or run_all.bat for full reproduction. V3 adds two simple localizers, coarse-to-fine gradient search, standard worst-eye metrics, detector-only smoothing analysis, a second correction proxy, and measured still-frame latency. Original V1/V2 results and slides are preserved. The sections below document the earlier experiments.
 

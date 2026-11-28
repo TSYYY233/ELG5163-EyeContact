@@ -35,3 +35,13 @@ venv/
 /results*/protocol.json
 /results*/v2_worst.png
 /results*/**/demo_offline/
+
+# Eyelid V3: publish aggregate measurements only
+/results_lid_v3/pairs/
+/results_lid_v3/comparisons_*.png
+/results_lid_v3/contours_*.png
+/results_lid_v3/new_subject_prepared/
+/results_lid_v3/new_subjects/
+/results_lid_v3/**/pairs/
+/results_lid_v3/**/*.png
+!/results_lid_v3/aggregate_comparison.png
