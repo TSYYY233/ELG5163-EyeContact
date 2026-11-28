@@ -22,7 +22,7 @@ The professor explicitly prioritizes objective comparison and limitation analysi
 
 ## 3. Pipeline and methods
 
-1. Convert RGB to grayscale; Haar boosted face and eye cascades locate two ROIs. If detection fails, retain original image and count failure. Sort by image-left and image-right; no ground-truth coordinates used in the detector.
+1. Convert RGB to grayscale; Haar boosted face and eye cascades locate two ROIs (Viola-Jones background [7]; pretrained OpenCV models). If detection fails, retain original image and count failure. Sort by image-left and image-right; no ground-truth coordinates used in the detector.
 
 2. ROI center = geometric center. Dark centroid = weighted mean of pixels darker than the ROI 25th percentile with Hanning window. Projection = Gaussian smoothing, dark-pixel weights relative to 70th percentile, Hanning window, independent x/y sums and maxima.
 
@@ -225,14 +225,18 @@ Python 3.12.6; OpenCV 4.12.0; NumPy 2.2.6; OS Windows-10-10.0.19045-SP0. Run fro
 
 ## 11. References and provenance
 
-[1] Z.-H. Zhou and X. Geng, Projection functions for eye detection, Pattern Recognition 37(5), 1049–1056, 2004. publisher: https://www.sciencedirect.com/science/article/abs/pii/S0031320303003674
+[1] Z.-H. Zhou and X. Geng, "Projection functions for eye detection," Pattern Recognition, vol. 37, no. 5, pp. 1049-1056, 2004. DOI: https://doi.org/10.1016/j.patcog.2003.09.006 ; publisher: https://www.sciencedirect.com/science/article/abs/pii/S0031320303003674 ; author manuscript: https://www.lamda.nju.edu.cn/publication/pr04.pdf
 
-[2] F. Timm and E. Barth, Accurate Eye Centre Localisation by Means of Gradients, VISAPP, 125–130, 2011. https://doi.org/10.5220/0003326101250130 ; full text: https://www.inb.uni-luebeck.de/fileadmin/files/PUBPDFS/TiBa11b.pdf (Eq. 4, Table 1).
+[2] F. Timm and E. Barth, "Accurate Eye Centre Localisation by Means of Gradients," Proc. VISAPP, pp. 125-130, 2011. DOI: https://doi.org/10.5220/0003326101250130 ; original PDF: https://www.inb.uni-luebeck.de/fileadmin/files/PUBPDFS/TiBa11b.pdf (Eq. 4 and Table 1).
 
-[3] A. Criminisi, J. Shotton, A. Blake, P. H. S. Torr, Gaze Manipulation for One-to-One Teleconferencing, ICCV, 191–198, 2003. https://www.microsoft.com/en-us/research/publication/gaze-manipulation-for-one-to-one-teleconferencing-2/
+[3] A. Criminisi, J. Shotton, A. Blake, and P. H. S. Torr, "Gaze Manipulation for One-to-one Teleconferencing," Proc. IEEE ICCV, pp. 191-198, 2003. DOI: https://doi.org/10.1109/ICCV.2003.1238340 ; authors institution: https://www.microsoft.com/en-us/research/publication/gaze-manipulation-for-one-to-one-teleconferencing/
 
-[4] C. Kuster et al., Gaze Correction for Home Video Conferencing, ACM TOG 31(6), 2012. https://cgl.ethz.ch/publications/papers/paperKus12.php
+[4] C. Kuster, T. Popa, J.-C. Bazin, C. Gotsman, and M. Gross, "Gaze Correction for Home Video Conferencing," ACM Transactions on Graphics, vol. 31, no. 6, Art. 174, pp. 174:1-174:6, 2012. DOI: https://doi.org/10.1145/2366145.2366193 ; ETH Zurich: https://cgl.ethz.ch/publications/papers/paperKus12.php
 
-[5] B. A. Smith, Q. Yin, S. K. Feiner, S. K. Nayar, Gaze Locking: Passive Eye Contact Detection for Human–Object Interaction, UIST 2013. https://ceal.cs.columbia.edu/gazelocking/ ; dataset: https://ceal.cs.columbia.edu/columbiagaze/
+[5] B. A. Smith, Q. Yin, S. K. Feiner, and S. K. Nayar, "Gaze Locking: Passive Eye Contact Detection for Human-Object Interaction," Proc. ACM UIST, pp. 271-280, 2013. DOI: https://doi.org/10.1145/2501988.2501994 ; official dataset: https://www.cs.columbia.edu/CAVE/databases/columbia_gaze/ (non-commercial research use).
 
-[6] BioID Face Database: https://www.bioid.com/face-database/ ; source archives https://ftp.fau.de/pub/facedb/ . Follow dataset usage terms.
+[6] BioID, "BioID Face Database," official dataset description and manual eye-position annotations: https://www.bioid.com/face-database/ ; research archive: https://ftp.fau.de/pub/facedb/ . Follow the dataset terms.
+
+[7] P. Viola and M. J. Jones, "Robust Real-Time Face Detection," International Journal of Computer Vision, vol. 57, no. 2, pp. 137-154, 2004. DOI: https://doi.org/10.1023/B:VISI.0000013087.49260.fb . Background for the boosted cascade; our implementation uses pretrained OpenCV cascades.
+
+See [REFERENCES_VERIFIED.md](REFERENCES_VERIFIED.md) for the verification trail and claim boundaries.
