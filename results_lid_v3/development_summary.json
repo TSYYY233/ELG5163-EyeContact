@@ -1,0 +1,56 @@
+{
+  "cases": 33,
+  "settings": {
+    "horizontal_radius": 0.33,
+    "upper_height_prior": 0.14,
+    "lower_height_prior": 0.12,
+    "contour_band": 0.1,
+    "edge_margin": 1.5,
+    "max_vertical_strain": 0.45,
+    "max_horizontal_shear": 0.45,
+    "max_shift_roi_fraction": 0.1,
+    "minimum_shift_pixels": 0.5,
+    "minimum_edge_strength": 0.2
+  },
+  "modes": {
+    "input": {
+      "projection_proxy": 0.041114219979574165,
+      "reference_roi_mae": 17.56102437950487,
+      "changed_pixel_fraction": 0.0
+    },
+    "v1": {
+      "projection_proxy": 0.02923816455270979,
+      "reference_roi_mae": 16.417927330271144,
+      "changed_pixel_fraction": 0.2563579374078571,
+      "min_vertical_jacobian": 0.20633986601244914,
+      "max_vertical_jacobian": 1.7934420536938305
+    },
+    "v2": {
+      "projection_proxy": 0.03309926008809049,
+      "reference_roi_mae": 17.031425765911884,
+      "changed_pixel_fraction": 0.1221233226114348,
+      "min_vertical_jacobian": 0.4006214141845703,
+      "max_vertical_jacobian": 1.5995941162109375
+    },
+    "v3": {
+      "projection_proxy": 0.03412028528733204,
+      "reference_roi_mae": 17.419477393143225,
+      "changed_pixel_fraction": 0.0913283095793554,
+      "min_vertical_jacobian": 0.5499992370605469,
+      "max_vertical_jacobian": 1.4500045776367188
+    }
+  },
+  "metric_warning": "Automatic projection and pixel differences are not human gaze/naturalness scores.",
+  "contour_warning": "Estimated contours are heuristic and may follow iris/glasses instead of eyelids.",
+  "implementation": "Eyelid-constrained V3; original V1/V2 retained for comparison.",
+  "v3_eye_decisions": {
+    "corrected": 55,
+    "small_or_limited_shift": 9,
+    "weak_or_invalid_contour": 2
+  },
+  "v3_corrected_eyes": 55,
+  "eye_count": 66,
+  "vision_v3.py_sha256": "9f28e0d43cf47abb7656539c7c9cccaa440e4178b044b27b2fd0a0f093661245",
+  "v3_experiment.py_sha256": "b630280dc862606a0fb0cb2869a235cb1e54cdb70df0d73363feccdf1e3bf877",
+  "recorded_experiment_note": "Repository entry points reproduce the stored prototype outputs byte for byte; algorithm/settings unchanged. Text line endings normalized for publication."
+}
