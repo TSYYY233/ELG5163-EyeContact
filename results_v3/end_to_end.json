@@ -1,0 +1,36 @@
+{
+  "reference_rejections": [
+    [
+      "0008",
+      "reference",
+      "two-eye failure"
+    ],
+    [
+      "0017",
+      "reference",
+      "two-eye failure"
+    ],
+    [
+      "0023",
+      "reference",
+      "two-eye failure"
+    ]
+  ],
+  "input_frames": 30,
+  "methods": {
+    "conservative": {
+      "successful_frames": 28,
+      "measurements": 140,
+      "median_total_ms": 24.89624998997897,
+      "p95_total_ms": 30.391280062031,
+      "median_detection_ms": 11.456500040367246
+    },
+    "fast_conservative": {
+      "successful_frames": 28,
+      "measurements": 140,
+      "median_total_ms": 12.857250054366887,
+      "p95_total_ms": 17.983189888764173,
+      "median_detection_ms": 11.555499979294837
+    }
+  }
+}

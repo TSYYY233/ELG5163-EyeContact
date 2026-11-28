@@ -1,0 +1,20 @@
+{
+  "Original exhaustive": {
+    "measurements": 540,
+    "median_ms": 6.350050098262727,
+    "agreement_1px": 1.0,
+    "mean_difference_px": 0.0
+  },
+  "Float32 exhaustive": {
+    "measurements": 540,
+    "median_ms": 3.2652999507263303,
+    "agreement_1px": 1.0,
+    "mean_difference_px": 0.0
+  },
+  "Float32 coarse-to-fine": {
+    "measurements": 540,
+    "median_ms": 0.40864991024136543,
+    "agreement_1px": 0.9611111111111111,
+    "mean_difference_px": 0.2932740666227883
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "tests": "PASS",
+  "improved_pairs": 25,
+  "unchanged_pairs": 3,
+  "worse_pairs": 5,
+  "subject_mean_improvement": 0.009565975365289938,
+  "subject_bootstrap_95pct_interval": [
+    -0.002086350366629772,
+    0.018606573142247066
+  ],
+  "loc_rows": 2772,
+  "pair_rows": 132,
+  "synth_rows": 2772,
+  "warning": "Bootstrap descriptive interval on proxy, not true gaze error; subjects selected systematically, not random population sample."
+}

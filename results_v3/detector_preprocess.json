@@ -1,0 +1,32 @@
+{
+  "original|raw": {
+    "n": 1221,
+    "coverage": 0.7567567567567568,
+    "all_input_success_005": 0.5544635544635544
+  },
+  "original|Gaussian 3x3": {
+    "n": 1221,
+    "coverage": 0.8493038493038493,
+    "all_input_success_005": 0.6175266175266175
+  },
+  "original|Gaussian 5x5": {
+    "n": 1221,
+    "coverage": 0.8886158886158886,
+    "all_input_success_005": 0.6363636363636364
+  },
+  "noise|raw": {
+    "n": 1221,
+    "coverage": 0.3185913185913186,
+    "all_input_success_005": 0.22276822276822278
+  },
+  "noise|Gaussian 3x3": {
+    "n": 1221,
+    "coverage": 0.674037674037674,
+    "all_input_success_005": 0.4357084357084357
+  },
+  "noise|Gaussian 5x5": {
+    "n": 1221,
+    "coverage": 0.8206388206388207,
+    "all_input_success_005": 0.5028665028665029
+  }
+}

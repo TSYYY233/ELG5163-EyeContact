@@ -1,0 +1,238 @@
+# ELG 5163 — Research support notes and reproducibility dossier
+
+**Traditional Computer Vision for Eye-Contact Enhancement in Video Conferencing**
+
+Working material for the team, not the final submitted research paper. Values are generated from actual result files. No LLM, neural network, external AI API, or generated face images are used by the experiment. Review and identify actual team contributions before submission.
+
+## 1. Research question and narrative
+
+The display and camera are at different positions, so a user who looks at the screen may not appear to make eye contact. We study a restricted monocular, frontal, small-vertical-offset case. We ask (RQ1) which classical eye-center method achieves the best accuracy/CPU-cost trade-off; (RQ2) whether a calibrated local displacement can reduce an estimated vertical mismatch; (RQ3) whether limiting the deformation protects surrounding features at the cost of correction amplitude. Our contribution is a practical comparative design, coarse-to-fine search and a bounded smooth warp in this specific pipeline, not a claim of inventing coarse-to-fine optimization or state-of-the-art gaze synthesis.
+
+The professor explicitly prioritizes objective comparison and limitation analysis over eliminating all artifacts. Keep the story simple: locate, shift, limit distortion, compare. Show a success and a failure. Do not claim perfect eye contact.
+
+## 2. Related work and scope
+
+| Work | Main idea | Relationship to our implementation |
+| --- | --- | --- |
+| Zhou & Geng (2004) [1] | Integral/variance and hybrid projection | Our darkness-weighted axis sums are a simplified projection baseline, not their complete hybrid method. |
+| Timm & Barth (2011) [2] | Radial gradient dot-product objective, darkness prior, postprocessing | Our positive-dot score and constrained search are inspired by this; different ROI detector, threshold, scoring and postprocessing. |
+| Criminisi et al. (2003) [3] | Stereo images and virtual-view synthesis | Different hardware and task; qualitative literature comparison only. |
+| Kuster et al. (2012) [4] | RGB-depth sensor and 3D gaze-corrected rendering | Our single RGB method avoids depth hardware, cannot reconstruct occluded regions. |
+| Smith et al. (2013) [5] | Gaze locking and controlled gaze dataset | We use their real images and target labels, not their gaze-locking classifier. |
+
+## 3. Pipeline and methods
+
+1. Convert RGB to grayscale; Haar boosted face and eye cascades locate two ROIs. If detection fails, retain original image and count failure. Sort by image-left and image-right; no ground-truth coordinates used in the detector.
+
+2. ROI center = geometric center. Dark centroid = weighted mean of pixels darker than the ROI 25th percentile with Hanning window. Projection = Gaussian smoothing, dark-pixel weights relative to 70th percentile, Hanning window, independent x/y sums and maxima.
+
+3. Gradient score: resize ROI to width 40, preserve aspect ratio, smooth, compute Sobel gradients. Keep gradients above mean + 0.5 standard deviation (at least 1). For each candidate c, form unit vector d from c toward pixel i and unit gradient g. Score = mean(max(0,d·g)^2) × (0.15 + 0.85 × darkness(c)). Search central candidate window. Full gradient uses exhaustive candidates. Fast gradient uses the same score, float32 arithmetic, a stride-3 candidate grid, then dense search within ±3 pixels around the best coarse candidate. It can miss the global maximum. Search ablation separates numeric implementation and search-space effects.
+
+4. Calibration: normalized vertical position t=(y_center−y_ROI)/h. Reference image has direct gaze. Requested shift d=(t_ref−t_current)h. The fixed baseline uses a constant 9% ROI-height shift (direction determined by the estimated offset in real-pair tests). V1 clips shift to ±18% height and uses a smooth radial field over ~34% ROI radius. Hard-mask variant uses an abrupt boundary. V2 keeps support within ≤23% ROI radius, smoothstep transition, displacement cap 0.32×vertical radius, and zero at the ROI borders. Remapping samples I(x,y−d·w(x,y)) with bilinear interpolation. V2 checks positive discrete vertical derivative to avoid foldover on tested maps. It does not guarantee natural appearance. Fast V2 changes current-frame localization only; reference is calibrated by full gradient for both methods.
+
+## 4. Data and fair evaluation
+
+BioID: 1521 annotated grayscale images. Initial development sample 300 (seed 5163). New test set: remaining 1221 images, image-disjoint but not proven subject-disjoint. Original two-eye coverage: 924/1221. Every localizer receives identical original Haar eye boxes. Transformed images preserve labels; the detector is also rerun separately to measure coverage. Dark=0.55I, bright=clip(1.35I+15), noise=Gaussian sigma 12 gray levels (seed 731), blur=7×7 Gaussian sigma 1.5. Synthetic transformations are not new environmental captures. Timing is single-thread OpenCV wall-clock, warm-up, shuffled method order, localizer only; median, mean and p95 recorded. Python/NumPy overhead and hardware influence timings.
+
+Columbia Gaze: 18 development subjects and 18 nonoverlapping validation subjects, three true images per subject at frontal head pose, 0° horizontal gaze and vertical −10/0/+10°. 33 accepted pairs + 3 rejected in each split; 66 accepted of 72 candidate pairs. Normalize detected faces to 384×384, attempt lower-face ECC translation alignment to reference. The original protocol retains alignment failures; a sensitivity analysis also uses aligned-only cases. The 18 validation subjects were held out during V2 design; V3 reuses them for a frozen-parameter follow-up, not a fresh untouched split. Public research photographs, not self-captured webcam frames.
+
+Metrics: per-eye Euclidean error divided by manual interocular distance D. Standard worst-eye e=max(e_L,e_R)/D when e_L,e_R are raw pixel errors. Conditional success = number of two-eye detections with e≤threshold / number of two-eye detections; all-input success counts rejected images as failures. This avoids comparing a conditional per-eye rate to published face-level rates. Gaze correction: normalized vertical projection offset to reference, ROI pixel MAE, exterior change and a second template-correlation offset proxy. The latter chooses a reference patch via dark centroid, then finds the maximum normalized cross-correlation in a fixed neighborhood; match strength is recorded. It can match eyelids/glasses instead of iris, so neither proxy is ground truth. Do not infer angular or perceptual improvement.
+
+## 5. Localization results — new image-disjoint BioID set
+
+| Method | Mean per-eye error | Both eyes ≤.05 (conditional) | ≤.10 | ≤.25 | All inputs ≤.05 | Median ms/eye | p95 ms/eye |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ROI center | 0.0517 | 28.68% | 91.23% | 99.46% | 21.70% | 0.002 | 0.008 |
+| Dark centroid | 0.0577 | 30.84% | 86.69% | 99.46% | 23.34% | 0.149 | 0.233 |
+| Projection | 0.0616 | 20.89% | 90.69% | 98.27% | 15.81% | 0.124 | 0.188 |
+| Gradient | 0.0361 | 75.43% | 95.78% | 98.05% | 57.08% | 6.591 | 8.126 |
+| Fast gradient | 0.0370 | 73.27% | 94.81% | 98.05% | 55.45% | 0.418 | 0.524 |
+
+Fast vs exhaustive: median localizer speed ratio 15.78×; conditional worst-eye success difference -2.16 percentage points. Centers agree within 1 pixel in 94.21% of accepted eyes. These are paired observations, not a proof of equivalence.
+
+![Accuracy-speed trade-off](results_v3/speed_accuracy.png)
+
+![Worst-eye cumulative error curve](results_v3/cdf.png)
+
+### 5.1 Literature benchmark context (not head-to-head)
+
+| Method/protocol | e≤.05 | e≤.10 | e≤.25 |
+| --- | --- | --- | --- |
+| Timm & Barth published [2], Table 1 | 82.5% | 93.4% | 98.0% |
+| Zhou & Geng, as reported in [2], Table 1 | not reported | not reported | 94.8% |
+| Projection (ours, conditional) | 20.89% | 90.69% | 98.27% |
+| Gradient (ours, conditional) | 75.43% | 95.78% | 98.05% |
+| Fast gradient (ours, conditional) | 73.27% | 94.81% | 98.05% |
+
+Published work uses different eye-region extraction, full-dataset and postprocessing protocols. Do not rank these as a controlled reproduction or claim to beat the paper. Our controlled comparison is among implementations on identical ROIs; compare all-input success separately.
+
+### 5.2 Robustness
+
+| Condition | Detector coverage | ROI center | Dark centroid | Projection | Gradient | Fast gradient |
+| --- | --- | --- | --- | --- | --- | --- |
+| original | 75.68% | 28.68% | 30.84% | 20.89% | 75.43% | 73.27% |
+| dark | 69.37% | 28.68% | 30.74% | 20.02% | 82.03% | 81.82% |
+| bright | 71.01% | 28.68% | 30.95% | 21.43% | 69.81% | 67.53% |
+| noise | 30.88% | 28.68% | 30.41% | 20.13% | 62.77% | 62.55% |
+| blur | 89.84% | 28.68% | 27.71% | 34.96% | 68.18% | 67.75% |
+
+All method columns are conditional both-eye success at e≤.05 on the same original ROIs. Report detector coverage separately; this distinguishes localization sensitivity from detection failures.
+
+![Robustness](results_v3/robustness.png)
+
+### 5.3 Search ablation
+
+| Variant | Timing samples | Median ms | Agreement within 1px vs original |
+| --- | --- | --- | --- |
+| Original exhaustive | 540 | 6.350 | 100.00% |
+| Float32 exhaustive | 540 | 3.265 | 100.00% |
+| Float32 coarse-to-fine | 540 | 0.409 | 96.11% |
+
+This separate seeded sample of 120 test images (accepted ROIs only, 3 repeated trials) isolates the speed contribution from float32 arithmetic and the candidate-search reduction. Not all time improvement can be attributed to the coarse search.
+
+### 5.4 Detector-only denoising (exploratory follow-up)
+
+| Input | Detector preprocessing | All images | Two-eye coverage | All-input strict success |
+| --- | --- | --- | --- | --- |
+| original | raw | 1221 | 75.68% | 55.45% |
+| original | Gaussian 3x3 | 1221 | 84.93% | 61.75% |
+| original | Gaussian 5x5 | 1221 | 88.86% | 63.64% |
+| noise | raw | 1221 | 31.86% | 22.28% |
+| noise | Gaussian 3x3 | 1221 | 67.40% | 43.57% |
+| noise | Gaussian 5x5 | 1221 | 82.06% | 50.29% |
+
+After observing the strong noise-related detector drop, rerun the same 1,221 test images with a newly seeded noise realization (8822, sigma 12 gray levels). Gaussian preprocessing is applied ONLY before Haar detection; fast gradient always receives the original condition image in the detected ROI. Compare raw, 3×3 sigma 0.8, and 5×5 sigma 1.2. Missing two-eye detections count as failures. This is exploratory and uses the same image split already inspected, not a fresh independent validation; do not replace the primary fixed-ROI results. The raw noise rate differs slightly from the first experiment because the noise seed differs.
+
+## 6. Gaze correction experiments
+
+### 6.1 Original controlled deformation
+
+| Mode | Synthetic test cases | Mean ROI MAE |
+| --- | --- | --- |
+| none | 693 | 3.9561 |
+| fixed | 693 | 2.9502 |
+| adaptive | 693 | 3.1616 |
+| hard | 693 | 4.9085 |
+
+Artificial 4%, 9%, 14% downward shifts on real BioID images; compare against original. Fixed has lower mean pixel reconstruction error than V1 in this experiment. The synthetic test is not actual gaze and shares the original warp family; it is a controlled sanity check, not independent naturalness evidence.
+
+![Synthetic reconstruction](results/synthetic_mae.png)
+
+### 6.2 V1 and V2 real pairs
+
+| Split | Mode | Vertical projection proxy | Reference ROI MAE | Exterior gray-level change |
+| --- | --- | --- | --- | --- |
+| Development | none | 0.0411 | 17.5610 | 0.0000 |
+| Development | fixed | 0.0348 | 16.6937 | 0.8668 |
+| Development | adaptive | 0.0292 | 16.4179 | 0.6199 |
+| Development | hard | 0.0323 | 15.7070 | 4.2528 |
+| Development | conservative | 0.0331 | 17.0314 | 0.0003 |
+| Validation | none | 0.0512 | 22.5007 | 0.0000 |
+| Validation | fixed | 0.0432 | 21.3842 | 0.8490 |
+| Validation | adaptive | 0.0303 | 21.0475 | 0.7455 |
+| Validation | hard | 0.0288 | 19.3361 | 5.1980 |
+| Validation | conservative | 0.0422 | 21.8782 | 0.0220 |
+
+V2 exterior change is partly a direct consequence of compact support. It is a preservation metric, not an independent visual-quality score. Positive minimum vertical derivative across development/validation eyes: 0.4006 / 0.4010.
+
+The participant image comparison is omitted from this public edition; reproduce it locally from the original dataset.
+
+An inspected V1 failure example shows severe eyeglass-frame bending. V2 visibly reduces the frame distortion but may still stretch the iris or move too little. Show this failure rather than hiding it.
+
+### 6.3 Follow-up: same correction with fast search and second proxy
+
+#### Development
+
+| Mode | Pairs | Projection proxy | Template proxy | Template usable pairs | Mean NCC |
+| --- | --- | --- | --- | --- | --- |
+| none | 33 | 0.0411 | 0.0909 | 31 | 0.8138 |
+| fixed | 33 | 0.0348 | 0.0937 | 31 | 0.7964 |
+| adaptive | 33 | 0.0292 | 0.0737 | 31 | 0.8041 |
+| hard | 33 | 0.0323 | 0.0569 | 31 | 0.8227 |
+| conservative | 33 | 0.0331 | 0.0835 | 31 | 0.8057 |
+| fast_conservative | 33 | 0.0331 | 0.0835 | 31 | 0.8057 |
+
+#### Heldout
+
+| Mode | Pairs | Projection proxy | Template proxy | Template usable pairs | Mean NCC |
+| --- | --- | --- | --- | --- | --- |
+| none | 33 | 0.0512 | 0.0968 | 30 | 0.8354 |
+| fixed | 33 | 0.0432 | 0.0719 | 30 | 0.8130 |
+| adaptive | 33 | 0.0303 | 0.0732 | 30 | 0.8140 |
+| hard | 33 | 0.0288 | 0.0479 | 30 | 0.8424 |
+| conservative | 33 | 0.0422 | 0.0759 | 30 | 0.8102 |
+| fast_conservative | 33 | 0.0419 | 0.0759 | 30 | 0.8102 |
+
+![Two proxy metrics](results_v3/correction_proxies.png)
+
+The two estimates can disagree. NCC compares a small reference texture patch and may track reflections or eyelids; low correlation is not ignored after viewing results. Do not select a preferred metric merely because it favors our method.
+
+| Split / method | Repeated frame measurements | Median ms | p95 ms |
+| --- | --- | --- | --- |
+| development|full | 165 | 14.435 | 22.461 |
+| development|fast | 165 | 1.158 | 1.760 |
+| heldout|full | 165 | 12.864 | 17.608 |
+| heldout|fast | 165 | 1.059 | 1.450 |
+
+These times measure correction with known eye ROIs and full-gradient reference calibration already available; exclude face/eye detection, capture, registration and display. They are not measured webcam FPS.
+
+### 6.4 Still-frame full pipeline timing
+
+| Mode | Input frames | Two-eye successes | Repeated measurements | Median total ms | p95 total ms | Median detector ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| conservative | 30 | 28 | 140 | 24.896 | 30.391 | 11.457 |
+| fast_conservative | 30 | 28 | 140 | 12.857 | 17.983 | 11.555 |
+
+Reference calibration failed for 3 of the 18 held-out subjects; those subjects are excluded before timing. Raw photos resized to 640 px width with aspect ratio preserved. Five repeated trials per input, randomized order. Only successful input detections enter latency statistics, with frame counts reported. Includes grayscale conversion, Haar detection and warp, excludes image decoding, calibration, camera capture, display and I/O. Faster localization shifts the bottleneck to detection; do not multiply the reciprocal of this latency into a verified live FPS claim.
+
+### 6.5 Failure analysis and sensitivity (exploratory)
+
+| development group | N pairs | Input projection | V1 | V2 | Fast V2 |
+| --- | --- | --- | --- | --- | --- |
+| all | 33 | 0.0411 | 0.0292 | 0.0331 | 0.0331 |
+| aligned_only | 33 | 0.0411 | 0.0292 | 0.0331 | 0.0331 |
+| glasses | 17 | 0.0371 | 0.0336 | 0.0316 | 0.0316 |
+| no_glasses | 16 | 0.0453 | 0.0246 | 0.0347 | 0.0347 |
+| minus10 | 16 | 0.0388 | 0.0229 | 0.0333 | 0.0333 |
+| plus10 | 17 | 0.0433 | 0.0352 | 0.0329 | 0.0329 |
+
+| heldout group | N pairs | Input projection | V1 | V2 | Fast V2 |
+| --- | --- | --- | --- | --- | --- |
+| all | 33 | 0.0512 | 0.0303 | 0.0422 | 0.0419 |
+| aligned_only | 31 | 0.0516 | 0.0277 | 0.0420 | 0.0416 |
+| glasses | 14 | 0.0416 | 0.0266 | 0.0287 | 0.0280 |
+| no_glasses | 19 | 0.0583 | 0.0330 | 0.0521 | 0.0521 |
+| minus10 | 16 | 0.0588 | 0.0299 | 0.0483 | 0.0477 |
+| plus10 | 17 | 0.0441 | 0.0306 | 0.0364 | 0.0364 |
+
+Glasses labels: visually classified from the reference contact sheet by the assistant, not independently verified dataset labels. Subject 0008 has a clear failed reference crop/registration. All-pair results remain primary; aligned-only sensitivity is shown transparently. Small groups, repeated subjects and confounding mean subgroup differences are descriptive, not causal. Do not report statistical significance from treating eyes/pairs as independent subjects.
+
+## 7. Discussion and limits
+
+The study illustrates two trade-offs. First, full gradient search may be more accurate than darkness projections but requires many candidate-pixel comparisons; coarse-to-fine tries to reduce this cost. Second, changing more surrounding pixels can improve an estimated offset while visibly warping eyeglasses or eyelids; V2 limits that damage. The synthetic MAE, real-pair projection proxy, template proxy and visual observations measure different properties. Do not force a single winner. The prior V1 subject-bootstrap interval includes zero on the development set. Independent labels of corrected iris centers, genuine webcam pairs, participant ratings of naturalness, subject-disjoint BioID evaluation and temporal stability remain unverified. The Columbia eye-corner file is mostly automatically generated by a third-party detector, so it is not used as manual iris truth.
+
+## 8. Recommended paper structure (write in your own words)
+
+Abstract: problem, classical approach, datasets, measured result and limitation. Introduction: camera/display disparity and restricted scope. Related work: [1]–[5], separate localization from view synthesis. Methods: fixed inputs, ROI detector, score, coarse search, warp and reference calibration. Experimental design: datasets, splits, metrics/denominators, transformations, timing. Results: accuracy/speed, robustness, correction/visual comparison, independent V2 validation. Discussion: why methods disagree, why artifacts happen, limitation of proxies, detection failures. Conclusion: qualified findings and next steps. Identify personal contributions from actual work and revisions; no fabricated authorship.
+
+## 9. Presentation and defense
+
+Explain the same gradient score twice: exhaustive grid vs stride-3 grid + local refinement. Use one speed/accuracy chart and one visual failure comparison. Explain that emax means both eyes must be accurate. On correction, emphasize V1/V2 trade-off, not claimed gaze angle. If asked why not deep learning, explain the traditional vision research scope. If asked whether it works live, demonstrate only after actual consent-based camera calibration; offline processing tests are not live benchmarks.
+
+## 10. Reproducibility and files
+
+Python 3.12.6; OpenCV 4.12.0; NumPy 2.2.6; OS Windows-10-10.0.19045-SP0. Run from the project directory. Original pipeline: run_all.bat. Extended experiments: localization_v3_experiment.py, search_ablation.py, correction_v3_experiment.py, end_to_end_benchmark.py and detector_preprocess.py; run sequentially for timing. Generate updated documentation with make_research_notes.py and the concise main slides with make_presentation_v3.py. Results in results/, results_holdout/, results_v3/. Raw CSV/JSON retained. Manual annotation tool prepares tasks but no manual iris scores exist yet. See README.md and presentation guide.
+
+## 11. References and provenance
+
+[1] Z.-H. Zhou and X. Geng, Projection functions for eye detection, Pattern Recognition 37(5), 1049–1056, 2004. publisher: https://www.sciencedirect.com/science/article/abs/pii/S0031320303003674
+
+[2] F. Timm and E. Barth, Accurate Eye Centre Localisation by Means of Gradients, VISAPP, 125–130, 2011. https://doi.org/10.5220/0003326101250130 ; full text: https://www.inb.uni-luebeck.de/fileadmin/files/PUBPDFS/TiBa11b.pdf (Eq. 4, Table 1).
+
+[3] A. Criminisi, J. Shotton, A. Blake, P. H. S. Torr, Gaze Manipulation for One-to-One Teleconferencing, ICCV, 191–198, 2003. https://www.microsoft.com/en-us/research/publication/gaze-manipulation-for-one-to-one-teleconferencing-2/
+
+[4] C. Kuster et al., Gaze Correction for Home Video Conferencing, ACM TOG 31(6), 2012. https://cgl.ethz.ch/publications/papers/paperKus12.php
+
+[5] B. A. Smith, Q. Yin, S. K. Feiner, S. K. Nayar, Gaze Locking: Passive Eye Contact Detection for Human–Object Interaction, UIST 2013. https://ceal.cs.columbia.edu/gazelocking/ ; dataset: https://ceal.cs.columbia.edu/columbiagaze/
+
+[6] BioID Face Database: https://www.bioid.com/face-database/ ; source archives https://ftp.fau.de/pub/facedb/ . Follow dataset usage terms.

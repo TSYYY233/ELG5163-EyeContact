@@ -1,0 +1,37 @@
+{
+  "cases": 33,
+  "improved": 24,
+  "unchanged": 4,
+  "worse": 5,
+  "min_jacobian": 0.4009552001953125,
+  "clipped_eyes": 25,
+  "eyes": 66,
+  "mean_ms": 14.745999981338779,
+  "modes": {
+    "none": {
+      "proxy": 0.051225906006242494,
+      "reference_mae": 22.50071370981104,
+      "exterior_change": 0.0
+    },
+    "fixed": {
+      "proxy": 0.04317126877028115,
+      "reference_mae": 21.38418515220993,
+      "exterior_change": 0.8490210166695704
+    },
+    "adaptive": {
+      "proxy": 0.03025341017719424,
+      "reference_mae": 21.0475023260643,
+      "exterior_change": 0.7455221529284211
+    },
+    "hard": {
+      "proxy": 0.028846260236471574,
+      "reference_mae": 19.336107312516194,
+      "exterior_change": 5.19801827341744
+    },
+    "conservative": {
+      "proxy": 0.042175731345205116,
+      "reference_mae": 21.87816999828674,
+      "exterior_change": 0.022037560245969753
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "images_sampled": 300,
+  "total_available": 1521,
+  "paired_roi_images": 231,
+  "localization": {
+    "original_projection": {
+      "n": 462,
+      "mean_error_iod": 0.06196179356876352,
+      "median_error_iod": 0.05864135968099794,
+      "within_0.1": 0.9502164502164502,
+      "mean_ms": 0.24503399114007557
+    },
+    "original_gradient": {
+      "n": 462,
+      "mean_error_iod": 0.03497148430314865,
+      "median_error_iod": 0.027962381539555384,
+      "within_0.1": 0.9783549783549783,
+      "mean_ms": 6.877777490208482
+    },
+    "dark_projection": {
+      "n": 462,
+      "mean_error_iod": 0.061952382914588155,
+      "median_error_iod": 0.05855065872057255,
+      "within_0.1": 0.9502164502164502,
+      "mean_ms": 0.24025281992019254
+    },
+    "dark_gradient": {
+      "n": 462,
+      "mean_error_iod": 0.03015333615813905,
+      "median_error_iod": 0.02554922433938573,
+      "within_0.1": 0.9891774891774892,
+      "mean_ms": 6.896814497719918
+    },
+    "bright_projection": {
+      "n": 462,
+      "mean_error_iod": 0.06296689334617102,
+      "median_error_iod": 0.05855065872057255,
+      "within_0.1": 0.948051948051948,
+      "mean_ms": 0.24010108086357126
+    },
+    "bright_gradient": {
+      "n": 462,
+      "mean_error_iod": 0.03965495431808181,
+      "median_error_iod": 0.029161500789896266,
+      "within_0.1": 0.9653679653679653,
+      "mean_ms": 6.8648603892969815
+    }
+  },
+  "detection": {
+    "original": {
+      "two_eye_rate": 0.77,
+      "mean_ms": 2.9751396706948676
+    },
+    "dark": {
+      "two_eye_rate": 0.72,
+      "mean_ms": 2.8587276643762984
+    },
+    "bright": {
+      "two_eye_rate": 0.7333333333333333,
+      "mean_ms": 2.9795446673718593
+    }
+  },
+  "synthetic": {
+    "none": {
+      "n": 693,
+      "mean_mae": 3.9560514648602947,
+      "mean_proxy_error": 0.043045328904831925,
+      "mean_ms": 0.0
+    },
+    "fixed": {
+      "n": 693,
+      "mean_mae": 2.9501870709991467,
+      "mean_proxy_error": 0.06352655607042113,
+      "mean_ms": 13.955664361355367
+    },
+    "adaptive": {
+      "n": 693,
+      "mean_mae": 3.1615624821655044,
+      "mean_proxy_error": 0.04611837020844258,
+      "mean_ms": 13.989173453758116
+    },
+    "hard": {
+      "n": 693,
+      "mean_mae": 4.908510749203352,
+      "mean_proxy_error": 0.058769127139570096,
+      "mean_ms": 13.934288602953973
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "reference_subjects": 18,
+  "valid_pairs": 33,
+  "rejected_pairs": 3,
+  "subjects_valid": 17,
+  "modes": {
+    "none": {
+      "proxy_vertical_error": 0.041114219979574165,
+      "roi_mae": 17.561024379504868,
+      "correction_ms": 0.0,
+      "preprocess_ms": 92.43229394214171
+    },
+    "fixed": {
+      "proxy_vertical_error": 0.03477994570902963,
+      "roi_mae": 16.693666431673783,
+      "correction_ms": 15.395036362337343,
+      "preprocess_ms": 92.43229394214171
+    },
+    "adaptive": {
+      "proxy_vertical_error": 0.02923816455270979,
+      "roi_mae": 16.41792733027115,
+      "correction_ms": 15.182393962856043,
+      "preprocess_ms": 92.43229394214171
+    },
+    "hard": {
+      "proxy_vertical_error": 0.03233494012973486,
+      "roi_mae": 15.707029710027578,
+      "correction_ms": 15.460206040491661,
+      "preprocess_ms": 92.43229394214171
+    }
+  }
+}
