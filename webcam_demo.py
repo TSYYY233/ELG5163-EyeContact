@@ -6,12 +6,16 @@ import numpy as np
 from vision import eye_boxes,localize,correct,warp_eye
 from vision_v2 import correct_conservative,warp_conservative
 from localizers_v3 import fast_gradient
+from vision_v3 import correct_lid_constrained
 
 ROOT=Path(__file__).resolve().parent
 
 def apply(frame,boxes,target,mode):
     t=time.perf_counter()
     if len(boxes)!=2 or target is None: return frame.copy(),0.
+    if mode=='lid_constrained':
+        out,_,_=correct_lid_constrained(frame,boxes,target)
+        return out,(time.perf_counter()-t)*1000
     if mode=='fast_conservative':
         gray=cv.cvtColor(frame,cv.COLOR_BGR2GRAY); out=frame.copy()
         for b,z in zip(boxes,target):
@@ -40,7 +44,7 @@ def offline(case):
     gray=cv.cvtColor(ref,cv.COLOR_BGR2GRAY)
     target=[(localize(gray,b)[1]-b[1])/b[3] for b in boxes]
     dest=ROOT/'results'/'demo_offline'; dest.mkdir(exist_ok=True)
-    for mode in ['fixed','adaptive','conservative','fast_conservative']:
+    for mode in ['fixed','adaptive','conservative','fast_conservative','lid_constrained']:
         out,ms=apply(frame,boxes,target,mode)
         assert out.shape==frame.shape
         cv.imwrite(str(dest/f'{case}_{mode}.png'),out)
@@ -63,7 +67,7 @@ def main():
     cap.set(cv.CAP_PROP_FRAME_WIDTH,640)
     cap.set(cv.CAP_PROP_FRAME_HEIGHT,480)
     target=None; mode='fast_conservative'; seq=0; calibrating=False; samples=[]
-    print('C: calibrate while looking at camera; S: save pair; 1 fixed / 2 V1 / 3 V2 / 4 fast V2; Q quit')
+    print('C: calibrate while looking at camera; S: save pair; 1 fixed / 2 V1 / 3 V2 / 4 fast V2 / 5 V3; Q quit')
     try:
         while True:
             ok,frame=cap.read()
@@ -83,7 +87,7 @@ def main():
             state=f'Calibrating {len(samples)}/8' if calibrating else ('Ready' if target is not None else 'Press C to calibrate')
             if len(boxes)!=2: state+=' | eyes not found'
             cv.putText(view,f'{mode} | {state} | {elapsed:.1f} ms',(8,25),cv.FONT_HERSHEY_SIMPLEX,.55,(0,255,255),1,cv.LINE_AA)
-            cv.putText(view,'1 Fixed  2 V1  3 V2  4 Fast V2  C Calibrate  S Save  Q Quit',(8,48),cv.FONT_HERSHEY_SIMPLEX,.55,(0,255,255),1,cv.LINE_AA)
+            cv.putText(view,'1 Fixed  2 V1  3 V2  4 Fast V2  5 V3  C Calibrate  S Save  Q Quit',(8,48),cv.FONT_HERSHEY_SIMPLEX,.55,(0,255,255),1,cv.LINE_AA)
             cv.imshow('Original (left) | corrected (right)',view)
             k=cv.waitKey(1)&255
             if k==ord('q') or k==27: break
@@ -91,11 +95,12 @@ def main():
             if k==ord('2'): mode='adaptive'
             if k==ord('3'): mode='conservative'
             if k==ord('4'): mode='fast_conservative'
+            if k==ord('5'): mode='lid_constrained'
             if k==ord('c'): samples=[]; calibrating=True; target=None
             if k==ord('s') and target is not None and len(boxes)==2:
                 seq+=1
                 cv.imwrite(str(out/f'{seq:03d}_input.png'),frame)
-                for name in ['fixed','adaptive','hard','conservative','fast_conservative']:
+                for name in ['fixed','adaptive','hard','conservative','fast_conservative','lid_constrained']:
                     im,_=apply(frame,boxes,target,name)
                     cv.imwrite(str(out/f'{seq:03d}_{name}.png'),im)
                 (out/f'{seq:03d}_boxes.json').write_text(json.dumps(boxes))
